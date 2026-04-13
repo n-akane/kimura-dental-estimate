@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ばら公園前木村歯科 治療計画</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif;background:#f0f4f8;min-height:100vh;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .header{background:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #e2e8f0;}
+  .header-logo{height:52px;}
+  .header-title{font-size:18px;font-weight:700;color:#267a56;}
+  .header-actions{display:flex;gap:6px;align-items:center;}
+  .print-btn{background:#319e70;color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+  .print-btn:hover{background:#267a56;}
+  .clear-all-btn{background:#e74c3c;color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+  .clear-all-btn:hover{background:#c0392b;}
+  .save-btn{background:#82CCA3;color:#1a3d2a;border:none;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+  .save-btn:hover{background:#6bba8e;}
+  .load-btn{background:#c5e0d0;color:#1a3d2a;border:none;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+  .load-btn:hover{background:#b0d4be;}
+  .del-save-btn{background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:600;cursor:pointer;}
+
+  .main{max-width:1200px;margin:0 auto;padding:16px 20px;}
+
+  .patient-bar{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:12px 14px;margin-bottom:12px;}
+  .patient-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .patient-field{display:flex;align-items:center;gap:4px;font-size:13px;}
+  .patient-field label{font-weight:600;color:#475569;white-space:nowrap;}
+  .patient-field input,.patient-field textarea{padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;font-family:inherit;outline:none;}
+  .patient-field input{width:130px;}
+  .patient-name-input{font-size:16px!important;font-weight:600!important;width:160px!important;padding:6px 10px!important;}
+  .patient-sama{font-size:16px;font-weight:700;color:#267a56;}
+
+  .plan-cards{display:flex;gap:10px;margin-bottom:16px;}
+  .plan-card{flex:1;border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:0.2s;border:2px solid transparent;position:relative;}
+  .plan-card.platinum{background:linear-gradient(135deg,#48b085,#6bc4a0);border-color:#319e70;color:#fff;}
+  .plan-card.gold{background:linear-gradient(135deg,#edf8f2,#d4f0e1);border-color:#82CCA3;}
+  .plan-card.silver{background:linear-gradient(135deg,#f5f8f1,#ebf2e3);border-color:#b8cfaa;}
+  .plan-card.selected{box-shadow:0 4px 12px rgba(49,158,112,0.25);transform:translateY(-3px);}
+  .plan-card.selected::after{content:'編集中';position:absolute;top:-8px;right:10px;background:#1a5c3e;color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:8px;}
+  .plan-label{font-size:14px;font-weight:700;letter-spacing:0.5px;}
+  .plan-total{font-size:28px;font-weight:800;margin:8px 0 4px;}
+  .plan-refund{font-size:14px;font-weight:600;}
+  .plan-net{font-size:20px;font-weight:800;margin-top:4px;}
+  .plan-count{font-size:11px;margin-top:3px;opacity:0.8;}
+  .plan-duration{font-size:11px;margin-top:2px;}
+  .plan-card.platinum .plan-label{color:#fff;} .plan-card.platinum .plan-total{color:#fff;}
+  .plan-card.platinum .plan-net{color:#0c3b6e;} .plan-card.platinum .plan-refund{color:#1a4f8a;}
+  .plan-card.platinum .plan-count{color:#fff;} .plan-card.platinum .plan-duration{color:#fff;}
+  .plan-card.gold .plan-label{color:#1a5c3e;} .plan-card.gold .plan-total{color:#1a3d2a;}
+  .plan-card.gold .plan-net{color:#0c3b6e;} .plan-card.gold .plan-refund{color:#2874a6;}
+  .plan-card.gold .plan-count{color:#2d6b4c;} .plan-card.gold .plan-duration{color:#3d7a5c;}
+  .plan-card.silver .plan-label{color:#2d4a24;} .plan-card.silver .plan-total{color:#1a3318;}
+  .plan-card.silver .plan-net{color:#0c3b6e;} .plan-card.silver .plan-refund{color:#2874a6;}
+  .plan-card.silver .plan-count{color:#4a6640;} .plan-card.silver .plan-duration{color:#5a7a4d;}
+
+  .two-col{display:flex;gap:16px;align-items:flex-start;}
+  .col-left{flex:1;min-width:0;}
+  .col-right{width:380px;flex-shrink:0;}
+  @media(max-width:900px){.two-col{flex-direction:column;}.col-right{width:100%;}}
+
+  .compare-wrap{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:16px;margin-bottom:16px;}
+  .compare-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .compare-table th{background:#f0f4f8;padding:8px 8px;text-align:left;font-weight:600;color:#475569;border-bottom:2px solid #e2e8f0;}
+  .compare-table td{padding:7px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top;}
+  .compare-table .col-item{width:34%;}
+  .compare-table .col-plan{width:22%;text-align:center;}
+  .compare-table .check{color:#059669;font-weight:600;}
+  .compare-table .dash{color:#d1d5db;}
+  .compare-table tr.total-row td{border-top:2px solid #cbd5e1;font-weight:700;font-size:13px;padding-top:10px;}
+  .compare-table tr.refund-row td{color:#059669;font-weight:600;}
+  .compare-table tr.net-row td{background:#f0fdf4;font-weight:700;font-size:13px;color:#15803d;}
+  .compare-table tr.duration-row td{font-size:11px;color:#64748b;}
+
+  .memo-wrap{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:14px;margin-bottom:16px;}
+  .memo-wrap .s-title{margin-bottom:8px;}
+  .memo-grid{display:flex;gap:10px;}
+  .memo-cell{flex:1;min-width:0;}
+  .memo-cell label{display:block;font-size:10px;font-weight:600;color:#64748b;margin-bottom:3px;}
+  .memo-cell textarea{width:100%;height:50px;border:1px solid #e2e8f0;border-radius:6px;padding:6px 8px;font-size:11px;font-family:inherit;resize:vertical;outline:none;}
+
+  .edit-box{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:14px;margin-bottom:12px;}
+  .edit-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .edit-title{font-size:15px;font-weight:700;color:#267a56;}
+  .clear-btn{font-size:11px;color:#dc2626;background:#fee2e2;border:none;border-radius:6px;padding:4px 10px;}
+
+  .cat-panel{border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:5px;}
+  .cat-hdr{width:100%;padding:9px 12px;background:#fff;border:none;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;}
+  .cat-hdr.open{background:#eff6ff;}
+  .cat-body{padding:3px 8px 8px;display:flex;flex-direction:column;gap:3px;}
+  .cat-item{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;background:#fff;border:1px solid #e2e8f0;border-radius:6px;font-size:12px;text-align:left;transition:0.12s;}
+  .cat-item:hover{background:#eff6ff;}
+
+  .sel-item{display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border-radius:8px;padding:5px 8px;border:1px solid #e2e8f0;margin-bottom:4px;font-size:12px;}
+  .qb{width:22px;height:22px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .rb{width:22px;height:22px;border-radius:50%;border:none;background:#fee2e2;color:#dc2626;font-size:11px;display:flex;align-items:center;justify-content:center;}
+
+  .settings-bar{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:12px 14px;margin-bottom:12px;}
+  .preset-btn{padding:6px 10px;border-radius:8px;font-size:11px;font-weight:600;transition:0.15s;border:1px solid #cbd5e1;background:#fff;color:#475569;}
+  .preset-btn.active{border:2px solid #267a56;background:#edf8f2;color:#267a56;}
+  .input-field{width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;outline:none;box-sizing:border-box;font-family:inherit;}
+  .input-sm{padding:6px 8px;font-size:12px;}
+
+  .custom-add{background:#edf8f2;border:1px dashed #82CCA3;border-radius:8px;padding:10px;margin-bottom:8px;}
+  .custom-row{display:flex;gap:6px;align-items:center;}
+  .custom-row input{flex:1;}
+  .custom-btn{background:#267a56;color:#fff;border:none;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap;}
+
+  .hidden{display:none;}
+  .s-title{font-size:13px;font-weight:600;color:#475569;margin-bottom:6px;}
+  .note{font-size:10px;color:#94a3b8;line-height:1.6;margin-top:12px;}
+  .no-print{}
+  .dc-card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:14px;margin-bottom:16px;text-align:center;}
+  .dc-card h4{margin:0 0 8px;font-size:13px;color:#475569;}
+
+  .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:1000;display:flex;align-items:center;justify-content:center;}
+  .modal-box{background:#fff;border-radius:16px;padding:24px;width:420px;max-width:90vw;max-height:80vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+  .modal-title{font-size:18px;font-weight:700;color:#267a56;margin-bottom:16px;}
+  .save-list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;cursor:pointer;transition:0.15s;}
+  .save-list-item:hover{background:#edf8f2;border-color:#82CCA3;}
+  .save-list-item .info{flex:1;}
+  .save-list-item .info .name{font-size:13px;font-weight:600;color:#1e293b;}
+  .save-list-item .info .date{font-size:10px;color:#94a3b8;}
+  .save-list-item .info .detail{font-size:10px;color:#64748b;}
+  .save-input-row{display:flex;gap:6px;margin-bottom:16px;}
+
+  .print-notes{display:none;}
+  .print-footer{display:none;}
+  .memo-wrap.memo-empty{display:block;}
+
+  @media print{
+    @page{size:A4 portrait;margin:15mm 12mm;}
+    body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:10px;}
+    .header{padding:4px 12px;border-bottom:1px solid #cbd5e1;}
+    .header-logo{height:30px;}
+    .header-actions{display:none!important;}
+    .main{padding:2px 0;max-width:100%;}
+    .no-print,.settings-bar,.col-right,.note,.dc-card{display:none!important;}
+    .memo-wrap.memo-empty{display:none!important;}
+    .patient-bar{padding:3px 8px;margin-bottom:4px;border-radius:4px;}
+    .patient-bar input,.patient-bar textarea{border:none;padding:0;background:transparent;}
+    .patient-row{gap:6px;}
+    .patient-field{font-size:10px;}
+    .patient-field label{font-size:10px;}
+    .patient-name-input{font-size:13px!important;font-weight:700!important;}
+    .patient-sama{font-size:13px;}
+    .two-col{display:block!important;}
+    .col-left{width:100%!important;}
+    .plan-cards{gap:4px;margin-bottom:4px;}
+    .plan-card{padding:5px 4px;border-radius:6px;break-inside:avoid;cursor:default;transform:none!important;box-shadow:none!important;}
+    .plan-card.selected::after{display:none;}
+    .plan-label{font-size:9px;}
+    .plan-total{font-size:14px;margin:2px 0 1px;}
+    .plan-refund{font-size:8px;}
+    .plan-net{font-size:11px;margin-top:1px;}
+    .plan-count{font-size:7px;}
+    .plan-duration{font-size:7px;}
+    .compare-wrap{padding:6px;margin-bottom:3px;border-radius:6px;break-inside:avoid;}
+    .compare-table{font-size:9px;}
+    .compare-table th{padding:3px 4px;font-size:9px;}
+    .compare-table td{padding:2px 4px;}
+    .compare-table tr.total-row td,.compare-table tr.net-row td{font-size:10px;padding-top:4px;}
+    .s-title{font-size:10px;margin-bottom:3px;}
+    .memo-wrap{padding:4px 8px;margin-bottom:3px;border-radius:4px;}
+    .memo-cell textarea{border:none;background:transparent;padding:0;height:auto;min-height:12px;font-size:9px;}
+    .memo-cell label{font-size:8px;}
+    .memo-grid{gap:4px;}
+    .print-notes{display:block!important;font-size:8px;color:#666;line-height:1.5;margin-top:4px;padding:4px 0;border-top:1px solid #e2e8f0;}
+    .print-footer{display:flex!important;justify-content:space-between;font-size:8px;color:#94a3b8;margin-top:4px;padding-top:3px;border-top:1px solid #e2e8f0;}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <img class="header-logo" id="header-logo-img" alt="ばら公園前木村歯科">
+  <div class="header-actions">
+    <button class="save-btn" onclick="showSaveModal()">&#x1f4be; 保存</button>
+    <button class="load-btn" onclick="showLoadModal()">&#x1f4c2; 読込</button>
+    <button class="print-btn" onclick="window.print()">&#x1f5a8;&#xfe0f; 印刷</button>
+    <button class="clear-all-btn" onclick="clearAll()">&#x1f5d1;&#xfe0f; オールクリア</button>
+  </div>
+</div>
+
+<div class="main" id="app"></div>
+<div id="modal-root"></div>
+
+<script>
+const CLINIC_LOGO = 'data:image/png;base64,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';
+
+document.getElementById('header-logo-img').src = CLINIC_LOGO;
+
+const fmt=n=>n.toLocaleString('ja-JP');
+const STORAGE_KEY='kimura_dental_plans';
+
+const CATEGORIES=[
+  {id:"inlay",name:"In（インレー）",icon:"\u{1F9B7}",items:[
+    {id:"ceramic_in_nat",name:"セラミックスIn（自然）",price:82500},
+    {id:"ceramic_in_single",name:"セラミックスIn（単）",price:49500},
+    {id:"gold_in",name:"ゴールドIn",price:49500},
+    {id:"hoken_cad_in",name:"保険CAD In",price:0},
+    {id:"hoken_para_in",name:"保険パラ In",price:0},
+  ]},
+  {id:"cr_molar",name:"Cr臼歯（クラウン臼歯）",icon:"\u{1F9B7}",items:[
+    {id:"ceramic_cr_nat",name:"セラミックスCr（自然）",price:132000},
+    {id:"ceramic_cr_single",name:"セラミックスCr（単）",price:77000},
+    {id:"gold_cr",name:"ゴールドCr",price:77000},
+    {id:"hoken_cad_cr",name:"保険CAD Cr",price:0},
+    {id:"hoken_para_cr",name:"保険パラ Cr",price:0},
+  ]},
+  {id:"cr_anterior",name:"Cr前歯（クラウン前歯）",icon:"\u{2728}",items:[
+    {id:"ceramic_fcr_nat",name:"セラミックス前Cr（自然）",price:132000},
+    {id:"ceramic_fcr_single",name:"セラミックス前Cr（単）",price:77000},
+    {id:"laminate_veneer",name:"ラミネートベニア",price:132000},
+    {id:"hoken_cad_fcr",name:"保険CAD 前Cr",price:0},
+    {id:"hoken_fso",name:"保険前装冠",price:0},
+  ]},
+  {id:"bridge",name:"Br（ブリッジ）",icon:"\u{1F517}",items:[
+    {id:"ceramic_br_nat",name:"セラミックスBr（自然）",price:132000},
+    {id:"ceramic_br_single",name:"セラミックスBr（単）",price:77000},
+    {id:"gold_br",name:"ゴールドBr",price:77000},
+    {id:"hoken_cad_br",name:"保険CAD Br",price:0},
+    {id:"hoken_para_br",name:"保険パラ Br",price:0},
+  ]},
+  {id:"whitening",name:"ホワイトニング",icon:"\u{1F48E}",items:[
+    {id:"wh_1m",name:"ホワイトニング１M",price:56100},
+    {id:"wh_2m",name:"ホワイトニング２M",price:97900},
+    {id:"wh_3m",name:"ホワイトニング３M",price:132000},
+    {id:"gum_peel_both",name:"歯肉ピーリング上下",price:11000},
+    {id:"gum_peel_half",name:"歯肉ピーリング片顎",price:2750},
+    {id:"home_wh",name:"ホームWH",price:23100},
+    {id:"home_wh_gel",name:"ホームWH ジェル",price:3300},
+    {id:"dual_wh",name:"デュアルWH",price:55000},
+  ]},
+  {id:"partial_denture",name:"部分床義歯",icon:"\u{1F527}",items:[
+    {id:"non_clasp",name:"ノンクラスプ",price:110000},
+    {id:"non_clasp_add",name:"ノンクラスプ追歯",price:33000},
+    {id:"metal_pd",name:"メタルPD",price:165000},
+  ]},
+  {id:"full_denture",name:"全部床義歯",icon:"\u{1F527}",items:[
+    {id:"metal_fd",name:"メタルFD",price:165000},
+  ]},
+  {id:"adult_ortho",name:"成人矯正",icon:"\u{1F601}",items:[
+    {id:"invisa_clincheck",name:"インビザクリンチェック",price:33000},
+    {id:"invisa_go_clincheck",name:"インビザGoクリンチェック",price:55000},
+    {id:"invisalign_full",name:"インビザラインフル",price:605000},
+    {id:"invisalign_go",name:"インビザラインgo",price:352000},
+    {id:"vivera_retainer",name:"ビベラリテーナー",price:33000},
+    {id:"aligner_kawaden",name:"アライナー（カワデン）imp",price:1100},
+    {id:"lingual_wire",name:"舌側用保定ワイヤーSET",price:3000},
+    {id:"retainer",name:"リテーナー",price:44000},
+    {id:"mtm",name:"部分矯正（MTM）",price:165000},
+    {id:"bracket_ortho",name:"ブラケット矯正",price:770000},
+  ]},
+  {id:"child_ortho",name:"小児矯正",icon:"\u{1F476}",items:[
+    {id:"expansion_exam",name:"拡大床 検査",price:11000},
+    {id:"expansion_set",name:"拡大床 SET",price:66000},
+    {id:"myoshield",name:"ムーシールド SET",price:19800},
+    {id:"inclined_plate",name:"斜面板 SET",price:11000},
+  ]},
+  {id:"sports_mp",name:"スポーツマウスピース",icon:"\u{1F3C5}",items:[
+    {id:"sports_mp",name:"スポーツ用マウスピース",price:8800},
+  ]},
+  {id:"implant",name:"インプラント",icon:"\u{1F529}",items:[
+    {id:"imp_1st_ope",name:"インプラント１次OPE",price:254000},
+    {id:"imp_body",name:"インプラント本体",price:0},
+    {id:"provi_diagnosed",name:"プロビ（診断済）",price:5000},
+    {id:"provi_undiagnosed",name:"プロビ（診断未）",price:10000},
+    {id:"emdogain",name:"（再）エムドゲイン",price:55000},
+    {id:"imp_fixture",name:"フィクスチャー",price:132000},
+    {id:"imp_abutment_cr",name:"アバットメントクラウン",price:187000},
+    {id:"imp_gbr",name:"GBR",price:33000},
+    {id:"imp_gbr_membrane",name:"GBR（メンブレンあり）",price:55000},
+    {id:"imp_ope",name:"オペ",price:88000},
+    {id:"imp_socket",name:"ソケット",price:55000},
+    {id:"imp_stent",name:"ステント",price:55000},
+    {id:"imp_br_pontic",name:"インプラントBr ポンティック",price:132000},
+  ]},
+];
+
+const PLANS=[
+  {id:"platinum",label:"プラチナプラン",color:"platinum",icon:"\u{1F48E}"},
+  {id:"gold",label:"ゴールドプラン",color:"gold",icon:"\u{1F947}"},
+  {id:"silver",label:"シルバープラン",color:"silver",icon:"\u{1F948}"},
+];
+
+const TAX_BRACKETS=[{min:0,max:1950000,rate:0.05},{min:1950000,max:3300000,rate:0.10},{min:3300000,max:6950000,rate:0.20},{min:6950000,max:9000000,rate:0.23},{min:9000000,max:18000000,rate:0.33},{min:18000000,max:40000000,rate:0.40},{min:40000000,max:Infinity,rate:0.45}];
+const INCOME_PRESETS=[{value:3000000,label:"300万",rate:"5%"},{value:5000000,label:"500万",rate:"10%"},{value:7000000,label:"700万",rate:"20%"},{value:10000000,label:"1,000万",rate:"23%"},{value:15000000,label:"1,500万",rate:"33%"}];
+
+const Q_COLORS={UR:'#16a34a',UL:'#dc2626',LR:'#7c3aed',LL:'#2563eb'};
+const Q_LABELS={UR:'上顎右側',UL:'上顎左側',LR:'下顎右側',LL:'下顎左側'};
+const TEETH_IDS=[];
+(function(){['UR','UL','LR','LL'].forEach(function(q){for(var n=1;n<=7;n++)TEETH_IDS.push(q+n);});})();
+
+let planItems={platinum:[],gold:[],silver:[]};
+let planDuration={platinum:'',gold:'',silver:''};
+let planMemo={platinum:'',gold:'',silver:''};
+let activePlan="platinum";
+let annualIncome=7000000;
+let otherMedical=0;
+let insuranceReimbursement=0;
+let openCategories={};
+let showSettings=false;
+let customCounter=0;
+let patientName='';
+let doctorName='';
+let planDate=new Date().toISOString().slice(0,10);
+let selectedTeeth=new Set();
+let itemTeethMap={};
+let activeTooth=null;
+
+function toggleTooth(id){
+  if(selectedTeeth.has(id)){
+    selectedTeeth.delete(id);
+    var prefix=activePlan+'_';
+    Object.keys(itemTeethMap).forEach(function(k){
+      if(k.indexOf(prefix)===0){
+        itemTeethMap[k]=itemTeethMap[k].filter(function(t){return t!==id;});
+        if(itemTeethMap[k].length===0)delete itemTeethMap[k];
+      }
+    });
+    activeTooth=null;
+  }else{
+    selectedTeeth.add(id);
+    activeTooth=id;
+  }
+  render();
+}
+function linkToothToItem(toothId,planId,itemId){
+  var key=planId+'_'+itemId;
+  if(!itemTeethMap[key])itemTeethMap[key]=[];
+  var arr=itemTeethMap[key];
+  var idx=arr.indexOf(toothId);
+  if(idx>=0)arr.splice(idx,1);else arr.push(toothId);
+  if(arr.length===0)delete itemTeethMap[key];
+  render();
+}
+function getTeethForPlanItem(planId,itemId){return itemTeethMap[planId+'_'+itemId]||[];}
+function closeToothPanel(){activeTooth=null;render();}
+function toothLabel(id){
+  var q=id.substring(0,2);
+  var n=id.substring(2);
+  var names={UR:'右上',UL:'左上',LR:'右下',LL:'左下'};
+  return(names[q]||q)+n;
+}
+function buildDentalChart(forPrint){
+  var h='<div style="border-collapse:collapse;display:inline-block">';
+  var quadrants=[{q:'UR',label:'上顎右側',range:[7,6,5,4,3,2,1]},{q:'UL',label:'上顎左側',range:[1,2,3,4,5,6,7]}];
+  var lquadrants=[{q:'LR',label:'下顎右側',range:[7,6,5,4,3,2,1]},{q:'LL',label:'下顎左側',range:[1,2,3,4,5,6,7]}];
+
+  h+='<div style="margin-bottom:4px;display:flex">';
+  quadrants.forEach(function(qd){
+    h+='<div style="display:flex;gap:2px;align-items:center">';
+    qd.range.forEach(function(n){
+      var id=qd.q+n;
+      var isSel=selectedTeeth.has(id);
+      var hasLink=false;
+      if(activePlan){
+        for(var k in itemTeethMap){
+          if(k.indexOf(activePlan+'_')===0&&itemTeethMap[k].indexOf(id)>=0){hasLink=true;break;}
+        }
+      }
+      var bgCol=forPrint&&isSel?Q_COLORS[qd.q]:'#fff';
+      var txtCol=forPrint&&isSel?'#fff':'#333';
+      var bdrCol=isSel?'#fbbf24':'#999';
+      if(hasLink)bdrCol='#16a34a';
+      if(forPrint)bdrCol='#333';
+      h+='<div style="width:32px;height:32px;border:2px solid '+bdrCol+';display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;background:'+bgCol+';color:'+txtCol+';cursor:'+(forPrint?'default':'pointer')+';border-radius:4px" '+(forPrint?'':'onclick="toggleTooth(\''+id+'\')"')+'>'+n+'</div>';
+    });
+    h+='</div>';
+  });
+  h+='</div>';
+
+  h+='<div style="width:100%;height:1px;background:#ccc;margin:4px 0"></div>';
+  h+='<div style="margin-bottom:4px;display:flex">';
+  lquadrants.forEach(function(qd){
+    h+='<div style="display:flex;gap:2px;align-items:center">';
+    qd.range.forEach(function(n){
+      var id=qd.q+n;
+      var isSel=selectedTeeth.has(id);
+      var hasLink=false;
+      if(activePlan){
+        for(var k in itemTeethMap){
+          if(k.indexOf(activePlan+'_')===0&&itemTeethMap[k].indexOf(id)>=0){hasLink=true;break;}
+        }
+      }
+      var bgCol=forPrint&&isSel?Q_COLORS[qd.q]:'#fff';
+      var txtCol=forPrint&&isSel?'#fff':'#333';
+      var bdrCol=isSel?'#fbbf24':'#999';
+      if(hasLink)bdrCol='#16a34a';
+      if(forPrint)bdrCol='#333';
+      h+='<div style="width:32px;height:32px;border:2px solid '+bdrCol+';display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;background:'+bgCol+';color:'+txtCol+';cursor:'+(forPrint?'default':'pointer')+';border-radius:4px" '+(forPrint?'':'onclick="toggleTooth(\''+id+'\')"')+'>'+n+'</div>';
+    });
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='</div>';
+  return h;
+}
+
+function getTaxRate(t){for(const b of TAX_BRACKETS){if(t>=b.min&&t<b.max)return b.rate;}return 0.45;}
+function getSalaryDed(i){if(i<=1625000)return 550000;if(i<=1800000)return i*0.4-100000;if(i<=3600000)return i*0.3+80000;if(i<=6600000)return i*0.2+440000;if(i<=8500000)return i*0.1+1100000;return 1950000;}
+function calcRefund(tot,oth,rei,inc){const n=Math.max(0,tot+oth-rei);const tx=Math.max(0,inc-getSalaryDed(inc)-480000);const th=Math.min(Math.floor(tx*0.05),100000);const d=Math.min(Math.max(0,n-th),2000000);const r=getTaxRate(tx);const it=Math.floor(d*r),rt=Math.floor(d*0.10);return{ded:d,rate:r,inc:it,res:rt,total:it+rt,taxable:tx,th};}
+function getPlanTotal(pid){let t=0,c=0;for(const i of planItems[pid]){t+=i.price*i.qty;c+=i.qty;}return{total:t,count:c};}
+
+function addItem(ci,ii){const item=CATEGORIES[ci].items[ii];const list=planItems[activePlan];const ex=list.find(i=>i.id===item.id);if(ex)ex.qty++;else list.push({...item,qty:1});render();}
+function addCustom(){
+  const nameEl=document.getElementById('custom-name');
+  const priceEl=document.getElementById('custom-price');
+  const name=nameEl.value.trim();
+  const price=parseInt(priceEl.value)||0;
+  if(!name)return;
+  customCounter++;
+  planItems[activePlan].push({id:'custom_'+customCounter,name:name,price:price,qty:1,custom:true});
+  nameEl.value='';priceEl.value='';render();
+}
+function removeItem(pid,id){planItems[pid]=planItems[pid].filter(i=>i.id!==id);render();}
+function changeQty(pid,id,d){const item=planItems[pid].find(i=>i.id===id);if(item)item.qty=Math.max(0,item.qty+d);planItems[pid]=planItems[pid].filter(i=>i.qty>0);render();}
+function clearPlan(pid){planItems[pid]=[];var prefix=pid+'_';Object.keys(itemTeethMap).forEach(function(k){if(k.indexOf(prefix)===0)delete itemTeethMap[k];});render();}
+function clearAll(){if(!confirm('すべてのデータをクリアしますか？'))return;PLANS.forEach(function(p){planItems[p.id]=[];planDuration[p.id]='';planMemo[p.id]='';});itemTeethMap={};selectedTeeth=new Set();activeTooth=null;patientName='';doctorName='';planDate=new Date().toISOString().slice(0,10);annualIncome=5000000;otherMedical=0;insuranceReimbursement=0;customCounter=0;render();}
+function setActivePlan(id){activePlan=id;render();}
+function toggleCat(id){openCategories[id]=!openCategories[id];render();}
+function setIncome(v){annualIncome=v;render();}
+function setOther(v){otherMedical=v;render();}
+function setReimb(v){insuranceReimbursement=v;render();}
+function toggleSettings(){showSettings=!showSettings;render();}
+function setPatient(v){patientName=v;}
+function setDoctor(v){doctorName=v;}
+function setPlanDate(v){planDate=v;}
+function setDuration(pid,v){planDuration[pid]=v;}
+function setMemo(pid,v){planMemo[pid]=v;}
+
+function getState(){
+  return {patientName,doctorName,planDate,planItems:JSON.parse(JSON.stringify(planItems)),planDuration:{...planDuration},planMemo:{...planMemo},annualIncome,otherMedical,insuranceReimbursement,customCounter,selectedTeeth:Array.from(selectedTeeth),itemTeethMap:JSON.parse(JSON.stringify(itemTeethMap))};
+}
+function loadState(s){
+  patientName=s.patientName||'';doctorName=s.doctorName||'';planDate=s.planDate||new Date().toISOString().slice(0,10);
+  planItems=s.planItems||{platinum:[],gold:[],silver:[]};planDuration=s.planDuration||{platinum:'',gold:'',silver:''};
+  planMemo=s.planMemo||{platinum:'',gold:'',silver:''};annualIncome=s.annualIncome||7000000;
+  otherMedical=s.otherMedical||0;insuranceReimbursement=s.insuranceReimbursement||0;customCounter=s.customCounter||0;
+  selectedTeeth=new Set(s.selectedTeeth||[]);itemTeethMap=s.itemTeethMap||{};
+  activePlan="platinum";openCategories={};showSettings=false;render();
+}
+function getSavedList(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[];}catch(e){return[];}}
+function setSavedList(list){localStorage.setItem(STORAGE_KEY,JSON.stringify(list));}
+
+function showSaveModal(){
+  const name=patientName?(patientName+'\u69d8'):'\u65b0\u898f\u898b\u7a4d\u3082\u308a';
+  const defName=name+' '+planDate;
+  let h='<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box"><div class="modal-title">\u{1f4be} \u898b\u7a4d\u3082\u308a\u3092\u4fdd\u5b58</div><div class="save-input-row"><input id="save-name" class="input-field" value="'+defName+'" placeholder="\u4fdd\u5b58\u540d\u3092\u5165\u529b"><button class="save-btn" onclick="doSave()">\u4fdd\u5b58</button></div>';
+  const list=getSavedList();
+  if(list.length>0){
+    h+='<div style="font-size:12px;color:#64748b;margin-bottom:8px">\u65e2\u5b58\u306e\u4fdd\u5b58\u30c7\u30fc\u30bf\u306b\u4e0a\u66f8\u304d\u3082\u53ef\u80fd\u3067\u3059\uff08\u30af\u30ea\u30c3\u30af\u3067\u4e0a\u66f8\u304d\uff09</div>';
+    list.forEach(function(s,i){
+      var totals=PLANS.map(function(p){var t=0;(s.data.planItems[p.id]||[]).forEach(function(it){t+=it.price*it.qty;});return t;});
+      h+='<div class="save-list-item" onclick="document.getElementById(\'save-name\').value=\''+s.name.replace(/'/g,"\\'")+'\'"><div class="info"><div class="name">'+s.name+'</div><div class="date">'+s.savedAt+'</div><div class="detail">\u{1f48e}\u00a5'+fmt(totals[0])+' \u{1f947}\u00a5'+fmt(totals[1])+' \u{1f948}\u00a5'+fmt(totals[2])+'</div></div></div>';
+    });
+  }
+  h+='</div></div>';
+  document.getElementById('modal-root').innerHTML=h;
+}
+
+function doSave(){
+  var nameEl=document.getElementById('save-name');
+  var name=nameEl.value.trim();
+  if(!name){alert('\u4fdd\u5b58\u540d\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044');return;}
+  var list=getSavedList();
+  var entry={name:name,savedAt:new Date().toLocaleString('ja-JP'),data:getState()};
+  var existing=list.findIndex(function(s){return s.name===name;});
+  if(existing>=0)list[existing]=entry;else list.unshift(entry);
+  setSavedList(list);closeModal();showToast('\u4fdd\u5b58\u3057\u307e\u3057\u305f');
+}
+
+function showLoadModal(){
+  var list=getSavedList();
+  let h='<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box"><div class="modal-title">\u{1f4c2} \u4fdd\u5b58\u3057\u305f\u898b\u7a4d\u3082\u308a\u3092\u8aad\u307f\u8fbc\u3080</div>';
+  if(list.length===0){
+    h+='<div style="text-align:center;padding:30px;color:#94a3b8"><div style="font-size:32px;margin-bottom:8px">\u{1f4ed}</div><div style="font-size:13px">\u4fdd\u5b58\u3055\u308c\u305f\u30c7\u30fc\u30bf\u306f\u3042\u308a\u307e\u305b\u3093</div></div>';
+  }else{
+    list.forEach(function(s,i){
+      var totals=PLANS.map(function(p){var t=0;(s.data.planItems[p.id]||[]).forEach(function(it){t+=it.price*it.qty;});return t;});
+      h+='<div class="save-list-item"><div class="info" onclick="doLoad('+i+')" style="cursor:pointer"><div class="name">'+s.name+'</div><div class="date">'+s.savedAt+'</div><div class="detail">\u{1f48e}\u00a5'+fmt(totals[0])+' \u{1f947}\u00a5'+fmt(totals[1])+' \u{1f948}\u00a5'+fmt(totals[2])+'</div></div><button class="del-save-btn" onclick="event.stopPropagation();doDelete('+i+')">\u524a\u9664</button></div>';
+    });
+  }
+  h+='</div></div>';
+  document.getElementById('modal-root').innerHTML=h;
+}
+
+function doLoad(idx){var list=getSavedList();if(list[idx]){loadState(list[idx].data);closeModal();showToast('\u8aad\u307f\u8fbc\u307f\u307e\u3057\u305f');}}
+function doDelete(idx){if(!confirm('\u3053\u306e\u4fdd\u5b58\u30c7\u30fc\u30bf\u3092\u524a\u9664\u3057\u307e\u3059\u304b\uff1f'))return;var list=getSavedList();list.splice(idx,1);setSavedList(list);showLoadModal();}
+function closeModal(){document.getElementById('modal-root').innerHTML='';}
+
+function showToast(msg){
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#267a56;color:#fff;padding:10px 24px;border-radius:10px;font-size:13px;font-weight:600;z-index:2000;box-shadow:0 4px 12px rgba(0,0,0,0.2);';
+  d.textContent=msg;document.body.appendChild(d);setTimeout(function(){d.remove();},2000);
+}
+
+function render(){
+  var pd=PLANS.map(function(p){var r=getPlanTotal(p.id);var ref=calcRefund(r.total,otherMedical,insuranceReimbursement,annualIncome);return{id:p.id,label:p.label,color:p.color,icon:p.icon,total:r.total,count:r.count,ref:ref};});
+  let h='';
+
+  h+='<div class="patient-bar"><div class="patient-row">';
+  h+='<div class="patient-field"><label>\u60a3\u8005\u540d</label><input class="patient-name-input" value="'+patientName+'" oninput="setPatient(this.value)" placeholder="\u60a3\u8005\u540d"><span class="patient-sama">\u69d8</span></div>';
+  h+='<div class="patient-field"><label>\u62c5\u5f53Dr</label><input value="'+doctorName+'" oninput="setDoctor(this.value)" placeholder="Dr."></div>';
+  h+='<div class="patient-field"><label>\u4f5c\u6210\u65e5</label><input type="date" value="'+planDate+'" onchange="setPlanDate(this.value)"></div>';
+  h+='</div></div>';
+
+  h+='<div class="plan-cards">';
+  pd.forEach(function(p){
+    var sel=activePlan===p.id?'selected':'';
+    var dur=planDuration[p.id];
+    h+='<div class="plan-card '+p.color+' '+sel+'" onclick="setActivePlan(\''+p.id+'\')">';
+    h+='<div class="plan-label">'+p.icon+' '+p.label+'</div>';
+    h+='<div class="plan-total">\u00a5'+fmt(p.total)+'</div>';
+    h+='<div class="plan-refund">\u9084\u4ed8\u30fb\u8efd\u6e1b \u2212\u00a5'+fmt(p.ref.total)+'</div>';
+    h+='<div class="plan-net">\u5b9f\u8cea \u00a5'+fmt(p.total-p.ref.total)+'</div>';
+    h+='<div class="plan-count">'+p.count+'\u7b87\u6240</div>';
+    if(dur)h+='<div class="plan-duration">\u671f\u9593: '+dur+'</div>';
+    h+='</div>';
+  });
+  h+='</div>';
+
+  h+='<div class="settings-bar no-print">';
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="toggleSettings()">';
+  h+='<span style="font-size:13px;color:#475569">\u2699\ufe0f \u5e74\u53ce\u30fb\u533b\u7642\u8cbb\u306e\u8a2d\u5b9a</span>';
+  h+='<span style="font-size:11px;color:#94a3b8">\u5e74\u53ce '+fmt(annualIncome/10000)+'\u4e07\u5186 \uff0f \u7a0e\u7387'+(pd[0].ref.rate*100).toFixed(0)+'% '+(showSettings?'\u25b2':'\u25bc')+'</span>';
+  h+='</div>';
+  if(showSettings){
+    h+='<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:12px">';
+    h+='<div style="flex:1;min-width:200px"><label style="font-size:11px;color:#475569;font-weight:500;display:block;margin-bottom:4px">\u5e74\u53ce\uff08\u7a0e\u8fbc\uff09</label><div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">';
+    INCOME_PRESETS.forEach(function(p){var a=annualIncome===p.value;h+='<button class="preset-btn '+(a?'active':'')+'" onclick="setIncome('+p.value+')"><div>'+p.label+'</div><div style="font-size:9px;font-weight:400;color:'+(a?'#267a56':'#94a3b8')+'">\u7a0e\u7387'+p.rate+'</div></button>';});
+    h+='</div><input type="number" class="input-field input-sm" value="'+annualIncome+'" onchange="setIncome(Number(this.value)||0)"></div>';
+    h+='<div style="flex:1;min-width:150px"><label style="font-size:11px;color:#475569;font-weight:500;display:block;margin-bottom:4px">\u305d\u306e\u4ed6\u533b\u7642\u8cbb</label><input type="number" class="input-field input-sm" value="'+otherMedical+'" onchange="setOther(Number(this.value)||0)" placeholder="0"></div>';
+    h+='<div style="flex:1;min-width:150px"><label style="font-size:11px;color:#475569;font-weight:500;display:block;margin-bottom:4px">\u4fdd\u967a\u88dc\u586b\u984d</label><input type="number" class="input-field input-sm" value="'+insuranceReimbursement+'" onchange="setReimb(Number(this.value)||0)" placeholder="0"></div>';
+    h+='</div>';
+  }
+  h+='</div>';
+
+  h+='<div class="settings-bar no-print" style="padding:8px 14px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px"><span style="font-weight:600;color:#475569">\u6cbb\u7642\u671f\u9593\u306e\u76ee\u5b89</span>';
+  PLANS.forEach(function(p){
+    h+='<div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;color:#64748b">'+p.icon+'</span><input class="input-field input-sm" style="width:100px" value="'+planDuration[p.id]+'" onchange="setDuration(\''+p.id+'\',this.value)" placeholder="\u4f8b: \u7d046\u30f6\u6708"></div>';
+  });
+  h+='</div></div>';
+
+  h+='<div class="two-col">';
+
+  // Left column: dental chart + comparison table
+  h+='<div class="col-left">';
+  h+='<div class="dc-card">';
+  h+='<h4>歯式図 <span style="font-size:11px;color:#94a3b8;font-weight:400">(タップで部位を選択→治療内容を紐付け)</span></h4>';
+  h+=buildDentalChart(false);
+  h+='<div style="font-size:11px;color:#64748b;margin-top:8px">選択: '+selectedTeeth.size+'歯</div>';
+
+  if(activeTooth&&planItems[activePlan].length>0){
+    h+='<div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;text-align:left">';
+    h+='<div style="font-size:12px;font-weight:600;color:#475569;margin-bottom:8px">'+toothLabel(activeTooth)+'に紐付け</div>';
+    planItems[activePlan].forEach(function(item){
+      var key=activePlan+'_'+item.id;
+      var isLinked=(itemTeethMap[key]||[]).indexOf(activeTooth)>=0;
+      h+='<div style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:12px"><input type="checkbox" '+(isLinked?'checked':'')+' onchange="linkToothToItem(\''+activeTooth+'\',\''+activePlan+'\',\''+item.id+'\')" style="cursor:pointer"><span style="flex:1;color:#333">'+item.name+'</span></div>';
+    });
+    h+='<button class="clear-btn" style="margin-top:8px;width:100%" onclick="closeToothPanel()">閉じる</button>';
+    h+='</div>';
+  }else if(activeTooth&&planItems[activePlan].length===0){
+    h+='<div style="margin-top:12px;padding:10px;background:#fef3c7;border-radius:6px;font-size:11px;color:#267a56">右側のパネルで治療項目を追加してから紐付けできます</div>';
+  }
+  h+='</div>';
+  var allIds=[];var seen={};
+  PLANS.forEach(function(p){planItems[p.id].forEach(function(i){if(!seen[i.id]){seen[i.id]=true;allIds.push(i);}});});
+  var itemMap={};CATEGORIES.forEach(function(c){c.items.forEach(function(i){itemMap[i.id]=i;});});
+
+  if(allIds.length>0){
+    h+='<div class="compare-wrap"><div class="s-title">\u30d7\u30e9\u30f3\u6bd4\u8f03\u4e00\u89a7</div>';
+    h+='<table class="compare-table"><thead><tr><th class="col-item">\u9805\u76ee</th>';
+    h+='<th class="col-plan" style="color:#1a7a52">\u{1f48e} \u30d7\u30e9\u30c1\u30ca</th>';
+    h+='<th class="col-plan" style="color:#3d8a63">\u{1f947} \u30b4\u30fc\u30eb\u30c9</th>';
+    h+='<th class="col-plan" style="color:#5a7a4d">\u{1f948} \u30b7\u30eb\u30d0\u30fc</th>';
+    h+='</tr></thead><tbody>';
+    allIds.forEach(function(ai){
+      var info=itemMap[ai.id]||ai;
+      h+='<tr><td class="col-item">'+(info.name||ai.name)+'</td>';
+      PLANS.forEach(function(p){
+        var found=planItems[p.id].find(function(i){return i.id===ai.id;});
+        if(found){
+          var lab=found.qty+'\u7b87\u6240';
+          var teethList=getTeethForPlanItem(p.id,ai.id);
+          if(teethList.length>0){
+            var teethStr=teethList.map(function(t){return toothLabel(t);}).join(', ');
+            h+='<td class="col-plan check">'+lab+'<br><span style="font-size:10px;color:#64748b">\u00a5'+fmt((found.price||info.price)*found.qty)+'</span><br><span style="font-size:9px;color:#2563eb">'+teethStr+'</span></td>';
+          }else h+='<td class="col-plan check">'+lab+'<br><span style="font-size:10px;color:#64748b">\u00a5'+fmt((found.price||info.price)*found.qty)+'</span></td>';
+        }else h+='<td class="col-plan dash">\u2014</td>';
+      });
+      h+='</tr>';
+    });
+    h+='<tr class="total-row"><td>\u5408\u8a08</td>';pd.forEach(function(p){h+='<td class="col-plan">\u00a5'+fmt(p.total)+'</td>';});h+='</tr>';
+    h+='<tr class="refund-row"><td>\u9084\u4ed8\u30fb\u8efd\u6e1b</td>';pd.forEach(function(p){h+='<td class="col-plan">\u2212\u00a5'+fmt(p.ref.total)+'</td>';});h+='</tr>';
+    h+='<tr class="net-row"><td>\u5b9f\u8cea\u8ca0\u62c5</td>';pd.forEach(function(p){h+='<td class="col-plan">\u00a5'+fmt(p.total-p.ref.total)+'</td>';});h+='</tr>';
+    var hasDur=PLANS.some(function(p){return planDuration[p.id];});
+    if(hasDur){
+      h+='<tr class="duration-row"><td>\u6cbb\u7642\u671f\u9593</td>';
+      PLANS.forEach(function(p){h+='<td class="col-plan">'+(planDuration[p.id]||'\u2014')+'</td>';});
+      h+='</tr>';
+    }
+    h+='</tbody></table></div>';
+  } else {
+    h+='<div class="compare-wrap" style="text-align:center;color:#94a3b8;padding:40px 16px"><div style="font-size:36px;margin-bottom:8px">\u{1f4cb}</div><div style="font-size:14px;font-weight:600">\u30d7\u30e9\u30f3\u306b\u9805\u76ee\u3092\u8ffd\u52a0\u3059\u308b\u3068</div><div style="font-size:13px">\u3053\u3053\u306b\u6bd4\u8f03\u8868\u304c\u8868\u793a\u3055\u308c\u307e\u3059</div></div>';
+  }
+
+  var hasMemo=PLANS.some(function(p){return planMemo[p.id].trim();});
+  h+='<div class="memo-wrap'+(hasMemo?'':' memo-empty')+'"><div class="s-title">\u5099\u8003\u30fb\u30e1\u30e2</div><div class="memo-grid">';
+  PLANS.forEach(function(p){
+    h+='<div class="memo-cell"><label>'+p.icon+' '+p.label+'</label><textarea onchange="setMemo(\''+p.id+'\',this.value)" placeholder="\u88dc\u8db3\u8aac\u660e\u30fb\u6cbb\u7642\u65b9\u91dd\u306a\u3069">'+planMemo[p.id]+'</textarea></div>';
+  });
+  h+='</div></div>';
+  h+='</div>';
+
+  // Right column: editor
+  var cp=PLANS.find(function(p){return p.id===activePlan;});
+  var items=planItems[activePlan];
+  h+='<div class="col-right"><div class="edit-box">';
+  h+='<div class="edit-header"><div class="edit-title">'+cp.icon+' '+cp.label+'</div>';
+  if(items.length>0)h+='<button class="clear-btn" onclick="clearPlan(\''+activePlan+'\')">\u30af\u30ea\u30a2</button>';
+  h+='</div>';
+
+  if(items.length>0){
+    items.forEach(function(i){
+      var teethList=getTeethForPlanItem(activePlan,i.id);
+      h+='<div class="sel-item"><div style="flex:1"><span style="font-weight:500">'+i.name+(i.custom?' \u{1f3f7}\ufe0f':'')+'</span>';
+      if(teethList.length>0){
+        var teethStr=teethList.map(function(t){return toothLabel(t);}).join(', ');
+        h+='<br><span style="font-size:9px;color:#2563eb">'+teethStr+'</span>';
+      }
+      h+='</div>';
+      h+='<div style="display:flex;align-items:center;gap:4px;flex-shrink:0">';
+      h+='<button class="qb" onclick="changeQty(\''+activePlan+'\',\''+i.id+'\',-1)">\u2212</button>';
+      h+='<span style="font-size:12px;font-weight:600;min-width:16px;text-align:center">'+i.qty+'</span>';
+      h+='<button class="qb" onclick="changeQty(\''+activePlan+'\',\''+i.id+'\',1)">+</button>';
+      h+='<span style="font-size:11px;font-weight:600;min-width:65px;text-align:right">\u00a5'+fmt(i.price*i.qty)+'</span>';
+      h+='<button class="rb" onclick="removeItem(\''+activePlan+'\',\''+i.id+'\')">\u2715</button>';
+      h+='</div></div>';
+    });
+  }
+
+  h+='<div style="margin-top:10px">';
+  CATEGORIES.forEach(function(cat,ci){
+    var isO=!!openCategories[cat.id];
+    h+='<div class="cat-panel"><button class="cat-hdr '+(isO?'open':'')+'" onclick="toggleCat(\''+cat.id+'\')">';
+    h+='<span>'+cat.icon+' '+cat.name+'</span>';
+    h+='<div style="display:flex;align-items:center;gap:5px"><span style="font-size:10px;color:#94a3b8;font-weight:400">'+cat.items.length+'</span><span style="font-size:10px;color:#94a3b8;transform:rotate('+(isO?180:0)+'deg);transition:0.2s">\u25bc</span></div>';
+    h+='</button>';
+    if(isO){
+      h+='<div class="cat-body">';
+      cat.items.forEach(function(item,ii){
+        h+='<button class="cat-item" onclick="addItem('+ci+','+ii+')"><span>'+item.name+'</span><span style="font-weight:600;color:#267a56;font-size:11px">\u00a5'+fmt(item.price)+'</span></button>';
+      });
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+
+  h+='<div class="custom-add" style="margin-top:10px">';
+  h+='<div style="font-size:11px;font-weight:600;color:#267a56;margin-bottom:6px">\u{1f3f7}\ufe0f \u81ea\u7531\u5165\u529b\uff08\u77ef\u6b63\u306a\u3069\u91d1\u984d\u5909\u52d5\u3059\u308b\u9805\u76ee\u306b\uff09</div>';
+  h+='<div class="custom-row"><input id="custom-name" class="input-field input-sm" placeholder="\u9805\u76ee\u540d" style="flex:2"><input id="custom-price" type="number" class="input-field input-sm" placeholder="\u91d1\u984d\uff08\u7a0e\u8fbc\uff09" style="flex:1"><button class="custom-btn" onclick="addCustom()">\u8ffd\u52a0</button></div>';
+  h+='</div>';
+  h+='</div></div></div>';
+
+  h+='</div>';
+
+  h+='<div class="note">\u203b \u4e0a\u8a18\u306f\u6982\u7b97\u3067\u3059\u3002\u5b9f\u969b\u306e\u91d1\u984d\u306f\u500b\u4eba\u306e\u72b6\u6cc1\u306b\u3088\u308a\u7570\u306a\u308a\u307e\u3059\u3002\u203b \u7d66\u4e0e\u6240\u5f97\u63a7\u9664\u30fb\u57fa\u790e\u63a7\u9664\u306e\u307f\u8003\u616e\u3057\u305f\u7c21\u6613\u8a08\u7b97\u3067\u3059\u3002<br>\u203b \u533b\u7642\u8cbb\u63a7\u9664\u306e\u4e0a\u9650\u306f200\u4e07\u5186\u3067\u3059\u3002\u203b \u8868\u793a\u4fa1\u683c\u306f\u3059\u3079\u3066\u7a0e\u8fbc\u3067\u3059\u3002</div>';
+
+  h+='<div class="print-notes">';
+  h+='\u203b \u672c\u8cc7\u6599\u306f\u5e74\u53ce'+fmt(annualIncome/10000)+'\u4e07\u5186\uff08\u4eee\uff09\u3067\u306e\u30b7\u30df\u30e5\u30ec\u30fc\u30b7\u30e7\u30f3\u3067\u3059\u3002\u5b9f\u969b\u306e\u9084\u4ed8\u984d\u306f\u5e74\u53ce\u3084\u63a7\u9664\u72b6\u6cc1\u306b\u3088\u308a\u7570\u306a\u308a\u307e\u3059\u3002<br>';
+  h+='\u203b \u533b\u7642\u8cbb\u63a7\u9664\u306e\u8a08\u7b97\u306f\u7d66\u4e0e\u6240\u5f97\u63a7\u9664\u30fb\u57fa\u790e\u63a7\u9664\u306e\u307f\u8003\u616e\u3057\u305f\u7c21\u6613\u30b7\u30df\u30e5\u30ec\u30fc\u30b7\u30e7\u30f3\u3067\u3059\u3002\u6b63\u78ba\u306a\u91d1\u984d\u306f\u7a0e\u7406\u58eb\u7b49\u306b\u3054\u76f8\u8ac7\u304f\u3060\u3055\u3044\u3002<br>';
+  h+='\u203b \u533b\u7642\u8cbb\u63a7\u9664\u306e\u4e0a\u9650\u306f200\u4e07\u5186\u3067\u3059\u3002\u8868\u793a\u4fa1\u683c\u306f\u3059\u3079\u3066\u7a0e\u8fbc\u3067\u3059\u3002<br>';
+  h+='\u203b \u6cbb\u7642\u306e\u9032\u884c\u72b6\u6cc1\u3084\u304a\u53e3\u306e\u72b6\u614b\u306e\u5909\u5316\u306b\u3088\u308a\u3001\u6cbb\u7642\u5185\u5bb9\u304a\u3088\u3073\u8cbb\u7528\u304c\u5909\u66f4\u3068\u306a\u308b\u5834\u5408\u304c\u3054\u3056\u3044\u307e\u3059\u3002';
+  h+='</div>';
+
+  h+='<div class="print-footer"><div>\u6709\u52b9\u671f\u9650: \u767a\u884c\u65e5\u3088\u308a3\u30f6\u6708</div><div>\u3070\u3089\u516c\u5712\u524d\u6728\u6751\u6b6f\u79d1\u3000TEL 084-931-8257</div></div>';
+
+  document.getElementById('app').innerHTML=h;
+}
+render();
+</script>
+</body>
+</html>
